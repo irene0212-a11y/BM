@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>寶怪的歌曲</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kosugi+Maru&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-color: #f5eedc; /* 溫暖米色背景 */
+            --frame-color: #8b5a2b; /* 木質棕 */
+            --frame-inner: #fefcf8; /* 內部舊紙張感 */
+            --primary-green: #2e4a35; /* 森林深綠 */
+            --light-green: #dcedc8; /* 淺綠高亮 */
+            --sky-blue: #87ceeb; /* 天空藍進度條 */
+            --shadow-brown: rgba(139, 90, 43, 0.4);
+        }
+
+        body {
+            font-family: 'Kosugi Maru', sans-serif;
+            background-color: var(--bg-color);
+            background-image: url('data:image/svg+xml,%3Csvg width="20" height="20" xmlns="http://www.w3.org/2000/svg"%3E%3Ccircle cx="2" cy="2" r="1" fill="%23e8dec5"/%3E%3C/svg%3E'); /* 增加微微的舊紙張紋理感 */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            color: var(--primary-green);
+        }
+
+        /* 木質窗框播放器主體 */
+        .player-container {
+            background-color: var(--frame-inner);
+            width: 350px;
+            border: 12px solid var(--frame-color);
+            border-radius: 45px; /* 非常圓潤的邊角 */
+            padding: 30px 20px;
+            box-shadow: inset 0 0 20px rgba(139, 90, 43, 0.15), 0 15px 35px var(--shadow-brown);
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        /* 標題區 */
+        .header {
+            text-align: center;
+            margin-bottom: 5px;
+        }
+        .header h1 {
+            font-size: 24px;
+            margin: 0;
+            color: var(--primary-green);
+            letter-spacing: 2px;
+        }
+        .header h2 {
+            font-size: 14px;
+            margin: 5px 0 0 0;
+            color: var(--frame-color);
+            font-weight: normal;
+        }
+
+        /* 隨機封面區 */
+        .cover-art {
+            width: 140px;
+            height: 140px;
+            background-color: var(--primary-green);
+            border-radius: 35px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 8px 20px rgba(46, 74, 53, 0.3);
+            transition: all 0.5s ease;
+        }
+        .cover-art i {
+            font-size: 60px;
+            color: var(--bg-color);
+        }
+
+        /* 歌曲資訊區 */
+        .track-info {
+            text-align: center;
+            margin: 10px 0;
+        }
+        .track-info #track-number {
+            font-size: 20px;
+            font-weight: bold;
+            color: var(--frame-color);
+        }
+        .track-info #track-name {
+            font-size: 15px;
+            margin-top: 5px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            padding: 0 10px;
+        }
+
+        /* 進度條 */
+        .progress-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 12px;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            outline: none;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 16px;
+            width: 16px;
+            border-radius: 50%;
+            background: var(--sky-blue);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            transition: transform 0.1s;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+
+        /* 控制按鈕區 */
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 10px;
+        }
+        .controls button {
+            background: none;
+            border: none;
+            font-size: 20px;
+            color: var(--primary-green);
+            cursor: pointer;
+            transition: all 0.2s;
+            padding: 10px;
+        }
+        .controls button:hover {
+            color: var(--frame-color);
+            transform: scale(1.1);
+        }
+        .controls #btn-play {
+            font-size: 32px;
+            color: var(--frame-color);
+        }
+        .controls #btn-play:hover {
+            transform: scale(1.15);
+        }
+
+        /* 音量控制 */
+        .volume-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 0 15px;
+            color: var(--frame-color);
+        }
+        .volume-container input[type="range"]::-webkit-slider-thumb {
+            background: var(--frame-color);
+            height: 12px;
+            width: 12px;
+        }
+
+        /* 搜尋框 */
+        .search-container {
+            margin-top: 10px;
+        }
+        .search-container input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 10px 15px;
+            border: 2px solid #e0d8c8;
+            border-radius: 20px;
+            font-family: 'Kosugi Maru', sans-serif;
+            background-color: transparent;
+            color: var(--primary-green);
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        .search-container input:focus {
+            border-color: var(--frame-color);
+        }
+
+        /* 播放清單 */
+        #playlist {
+            list-style: none;
+            padding: 0;
+            margin: 5px 0 0 0;
+            max-height: 160px;
+            overflow-y: auto;
+            border-top: 2px dashed #e0d8c8;
+        }
+        /* 美化捲軸 */
+        #playlist::-webkit-scrollbar {
+            width: 6px;
+        }
+        #playlist::-webkit-scrollbar-thumb {
+            background-color: #d1c7b4;
+            border-radius: 3px;
+        }
+        
+        #playlist li {
+            padding: 12px 10px;
+            border-bottom: 1px solid #f0eade;
+            cursor: pointer;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            border-radius: 10px;
+            transition: background-color 0.2s;
+        }
+        #playlist li:hover {
+            background-color: #f7f3ea;
+        }
+        #playlist li .leaf-icon {
+            width: 25px;
+            color: var(--primary-green);
+            font-size: 14px;
+        }
+        
+        /* 正在播放的清單項目高亮 */
+        #playlist li.active {
+            background-color: var(--light-green);
+            color: var(--primary-green);
+            font-weight: bold;
+        }
+
+        .repeat-one-badge {
+            font-size: 10px;
+            position: absolute;
+            top: 6px;
+            left: 10px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="player-container">
+        <div class="header">
+            <h1>🌿 BABYMONSTER 🍃</h1>
+            <h2>BM</h2>
+        </div>
+
+        <div class="cover-art">
+            <i id="cover-icon" class="fas fa-tree"></i>
+        </div>
+
+        <div class="track-info">
+            <div id="track-number">Track --</div>
+            <div id="track-name">請選擇歌曲...</div>
+        </div>
+
+        <div class="progress-container">
+            <span id="current-time">0:00</span>
+            <input type="range" id="progress-bar" value="0" step="1" min="0" max="100">
+            <span id="duration">0:00</span>
+        </div>
+
+        <div class="controls">
+            <button id="btn-shuffle" title="隨機播放"><i class="fas fa-random" style="color: #ccc;"></i></button>
+            <button id="btn-prev" title="上一首"><i class="fas fa-step-backward"></i></button>
+            <button id="btn-play" title="播放/暫停"><i class="fas fa-play-circle"></i></button>
+            <button id="btn-next" title="下一首"><i class="fas fa-step-forward"></i></button>
+            <button id="btn-repeat" style="position: relative;" title="循環模式"><i id="repeat-icon" class="fas fa-redo" style="color: #ccc;"></i><span id="repeat-badge" class="repeat-one-badge" style="display:none;">1</span></button>
+        </div>
+
+        <div class="volume-container">
+            <i class="fas fa-volume-down"></i>
+            <input type="range" id="volume-bar" value="100" step="1" min="0" max="100">
+            <i class="fas fa-volume-up"></i>
+        </div>
+
+        <div class="search-container">
+            <input type="text" id="search-input" placeholder="🔍 搜尋編號或英文檔名路徑...">
+        </div>
+
+        <ul id="playlist">
+            </ul>
+    </div>
+
+    <script>
+        // 將 GitHub 的 blob 網址轉成可以播放的 raw 網址
+        const rawUrls = [
+            'https://raw.githubusercontent.com/irene0212-a11y/BM/main/BABYMONSTER%20-%20%E2%80%98WE%20GO%20UP%E2%80%99.mp3',
+            'https://raw.githubusercontent.com/irene0212-a11y/BM/main/BABYMONSTER%20-%20%E2%80%98PSYCHO%E2%80%99.mp3',
+            'https://raw.githubusercontent.com/irene0212-a11y/BM/main/BABYMONSTER%20-%20%E2%80%98SHEESH%E2%80%99.mp3'
+        ];
+
+        // 自動解析陣列，建立完整物件 (免套件秒讀)
+        const musicFiles = rawUrls.map((url, index) => {
+            const decodedUrl = decodeURIComponent(url);
+            // 擷取真實檔名，移除前面的路徑與 .mp3 副檔名
+            let filename = decodedUrl.split('/').pop().replace('.mp3', '');
+            return {
+                url: url,
+                filename: filename,
+                trackNum: String(index + 1).padStart(2, '0'),
+                hiddenPath: decodedUrl.toLowerCase() // 用於搜尋隱藏路徑
+            };
+        });
+
+        const natureIcons = ['fa-seedling', 'fa-cloud', 'fa-sun', 'fa-tree', 'fa-leaf', 'fa-clover'];
+        
+        let audio = new Audio();
+        let currentIndex = 0;
+        let isPlaying = false;
+        let isShuffle = false;
+        let repeatMode = 0; // 0: 不循環, 1: 全部循環, 2: 單曲循環
+
+        // DOM 元素
+        const trackNumberEl = document.getElementById('track-number');
+        const trackNameEl = document.getElementById('track-name');
+        const coverIconEl = document.getElementById('cover-icon');
+        const playBtn = document.getElementById('btn-play');
+        const prevBtn = document.getElementById('btn-prev');
+        const nextBtn = document.getElementById('btn-next');
+        const shuffleBtn = document.getElementById('btn-shuffle');
+        const repeatBtn = document.getElementById('btn-repeat');
+        const repeatIcon = document.getElementById('repeat-icon');
+        const repeatBadge = document.getElementById('repeat-badge');
+        
+        const progressBar = document.getElementById('progress-bar');
+        const currentTimeEl = document.getElementById('current-time');
+        const durationEl = document.getElementById('duration');
+        const volumeBar = document.getElementById('volume-bar');
+        
+        const playlistEl = document.getElementById('playlist');
+        const searchInput = document.getElementById('search-input');
+
+        // 初始化
+        function initPlayer() {
+            renderPlaylist();
+            loadTrack(currentIndex, false);
+            audio.volume = volumeBar.value / 100;
+        }
+
+        // 渲染播放清單
+        function renderPlaylist() {
+            playlistEl.innerHTML = '';
+            musicFiles.forEach((song, index) => {
+                const li = document.createElement('li');
+                li.innerHTML = `<span class="leaf-icon"></span><span class="track-text">Track ${song.trackNum} - ${song.filename}</span>`;
+                li.onclick = () => {
+                    loadTrack(index, true);
+                };
+                playlistEl.appendChild(li);
+            });
+        }
+
+        // 載入歌曲
+        function loadTrack(index, autoPlay = true) {
+            currentIndex = index;
+            const song = musicFiles[currentIndex];
+            
+            audio.src = song.url;
+            trackNumberEl.textContent = `Track ${song.trackNum}`;
+            trackNameEl.textContent = song.filename;
+            
+            // 隨機切換 FontAwesome 大自然封面圖示
+            const randomIcon = natureIcons[Math.floor(Math.random() * natureIcons.length)];
+            coverIconEl.className = `fas ${randomIcon}`;
+
+            updatePlaylistHighlight();
+
+            if (autoPlay) {
+                playAudio();
+            }
+        }
+
+        // 更新清單高亮與葉子圖示
+        function updatePlaylistHighlight() {
+            const items = playlistEl.querySelectorAll('li');
+            items.forEach((item, index) => {
+                if(index === currentIndex) {
+                    item.classList.add('active');
+                    item.querySelector('.leaf-icon').innerHTML = '<i class="fas fa-leaf"></i> ';
+                } else {
+                    item.classList.remove('active');
+                    item.querySelector('.leaf-icon').innerHTML = '';
+                }
+            });
+        }
+
+        // 播放與暫停
+        function playAudio() {
+            audio.play();
+            isPlaying = true;
+            playBtn.innerHTML = '<i class="fas fa-pause-circle"></i>';
+        }
+
+        function pauseAudio() {
+            audio.pause();
+            isPlaying = false;
+            playBtn.innerHTML = '<i class="fas fa-play-circle"></i>';
+        }
+
+        playBtn.addEventListener('click', () => {
+            isPlaying ? pauseAudio() : playAudio();
+        });
+
+        // 上一首 / 下一首
+        function playNext() {
+            if (isShuffle) {
+                let nextIdx = currentIndex;
+                while (nextIdx === currentIndex && musicFiles.length > 1) {
+                    nextIdx = Math.floor(Math.random() * musicFiles.length);
+                }
+                loadTrack(nextIdx);
+            } else {
+                let nextIdx = currentIndex + 1;
+                if (nextIdx >= musicFiles.length) {
+                    if (repeatMode === 1) { // 全部循環
+                        nextIdx = 0;
+                    } else { // 不循環
+                        return; // 停在最後一首結束
+                    }
+                }
+                loadTrack(nextIdx);
+            }
+        }
+
+        function playPrev() {
+            let prevIdx = currentIndex - 1;
+            if (prevIdx < 0) prevIdx = musicFiles.length - 1;
+            loadTrack(prevIdx);
+        }
+
+        nextBtn.addEventListener('click', playNext);
+        prevBtn.addEventListener('click', playPrev);
+
+        // 歌曲結束時邏輯
+        audio.addEventListener('ended', () => {
+            if (repeatMode === 2) {
+                // 單曲循環
+                playAudio();
+            } else {
+                playNext();
+            }
+        });
+
+        // 播放模式：隨機
+        shuffleBtn.addEventListener('click', () => {
+            isShuffle = !isShuffle;
+            shuffleBtn.querySelector('i').style.color = isShuffle ? 'var(--primary-green)' : '#ccc';
+        });
+
+        // 播放模式：循環切換 (0:不循環 -> 1:全部循環 -> 2:單曲循環)
+        repeatBtn.addEventListener('click', () => {
+            repeatMode = (repeatMode + 1) % 3;
+            if (repeatMode === 0) {
+                repeatIcon.style.color = '#ccc';
+                repeatBadge.style.display = 'none';
+            } else if (repeatMode === 1) {
+                repeatIcon.style.color = 'var(--primary-green)';
+                repeatBadge.style.display = 'none';
+            } else if (repeatMode === 2) {
+                repeatIcon.style.color = 'var(--primary-green)';
+                repeatBadge.style.display = 'block';
+            }
+        });
+
+        // 進度條控制
+        audio.addEventListener('timeupdate', () => {
+            if (audio.duration) {
+                const progressPercent = (audio.currentTime / audio.duration) * 100;
+                progressBar.value = progressPercent;
+                currentTimeEl.textContent = formatTime(audio.currentTime);
+                durationEl.textContent = formatTime(audio.duration);
+            }
+        });
+
+        progressBar.addEventListener('input', () => {
+            const seekTime = (progressBar.value / 100) * audio.duration;
+            audio.currentTime = seekTime;
+        });
+
+        // 音量控制
+        volumeBar.addEventListener('input', () => {
+            audio.volume = volumeBar.value / 100;
+        });
+
+        // 搜尋與篩選 (即時比對編號或隱藏檔名)
+        searchInput.addEventListener('input', (e) => {
+            const query = e.target.value.toLowerCase();
+            const items = playlistEl.querySelectorAll('li');
+            
+            items.forEach((item, index) => {
+                const song = musicFiles[index];
+                if (song.filename.toLowerCase().includes(query) || 
+                    song.trackNum.includes(query) || 
+                    song.hiddenPath.includes(query)) {
+                    item.style.display = 'flex';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        });
+
+        // 時間格式化工具 (MM:SS)
+        function formatTime(seconds) {
+            if (isNaN(seconds)) return "0:00";
+            const m = Math.floor(seconds / 60);
+            const s = Math.floor(seconds % 60).toString().padStart(2, '0');
+            return `${m}:${s}`;
+        }
+
+        // 啟動播放器
+        initPlayer();
+    </script>
+</body>
+</html>
